@@ -3,7 +3,8 @@ I absolutely wanted to have a lot of fireflies in my scene.
 
 So I implemented a particle system, which looks like this in the end !
 
-![Fireflies gif](https://puu.sh/DBDoZ/c2b3f61c40.gif)
+[Gif](https://puu.sh/DBEiy/f5f759d701.gif)
+![Firefly image](https://puu.sh/DBEkY/c6a998ab7d.jpg)
 
 ## Init
 Same principle than the models : I used instancing to draw once all the particle on the screen.
