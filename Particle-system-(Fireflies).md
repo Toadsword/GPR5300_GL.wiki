@@ -64,5 +64,57 @@ if (p.cameraDistance > 0.0f)
 ```
 
 ## Bloom and Post processing 
-I wanted my firefly to **bloom** around the scene
+I wanted my firefly to **bloom** around the scene. So I added some post-processing bloom to my fireflies. To make them look "shiny".
 
+I draw the fireflies in a framebuffer, which I pass them into a blur shader, 10 times
+
+(Before blur pass)
+![Blur from](https://puu.sh/DBF2O/2f8ea94815.png)
+(After blur pass)
+![Blur to](https://puu.sh/DBF3B/2a7d5cf773.png)
+
+Using the two images (Additionning) them, makes them the shiny way :
+
+![Bloom finished](https://puu.sh/DBFc4/7ac2edbd72.png)
+```
+vec4 hdrColor = texture(hdrBuffer, TexCoords).rgba;	
+vec3 bloomColor = texture(bloomBlur, TexCoords).rgb;
+hdrColor += vec4(bloomColor, 0.0f); // additive blending
+```
+
+However, when combining them to the already drawn scene, everything turns black : The back of the frame buffer doesn't register the previous colour of the window. 
+I tried using the following :
+* Stencil (Not possible, since the buffer isn't passed to the framebuffer)
+* Depth buffer (Again, not possible to pass it directly.)
+* Discard instruction
+
+The depth method would have been possible if I store the previous depth buffer to a texture, and pass it to the bloom shader, but I went for the third method.
+
+I set the background of the buffer to full white
+```cpp
+glClearColor(1, 1, 1, 1);
+glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+```
+Once everything drawn, I would simply check if something haven't changed :
+
+```cpp
+if(bloomColor.r > 0.99 && bloomColor.g > 0.99 && bloomColor.b > 0.99)
+	discard; 
+```
+Discarding the pixel results in _not drawing_ the pixel. If we don't change the pixel, there is no need to draw  it, right? But that's not enough : the alpha wouldn't take the back of the already drawn pixel.
+
+So I tried to add some alpha to the calculation of the pixel as follow :
+```cpp
+float a = 3 - bloomColor.r - bloomColor.g - bloomColor.b;
+
+// tone mapping
+vec3 result = vec3(1.0) - exp(-hdrColor.rgb * exposure);
+// also gamma correct while we're at it       
+result = pow(result, vec3(1.0 / gamma));
+	
+FragColor = gl_FragColor + vec4(result, a);
+```
+
+And it works ! We can see on the edge of the firefly that the previous color is taken and added.
+I still need to do the discard operation, else all the screen would be a little more **bright**, which is not what I want.
+![Zoomed particle, to see the little difference of alpha.](https://puu.sh/DBFEm/8ee9c20d97.png)
