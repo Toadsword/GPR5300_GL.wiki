@@ -117,4 +117,5 @@ FragColor = gl_FragColor + vec4(result, a);
 
 And it works ! We can see on the edge of the firefly that the previous color is taken and added.
 I still need to do the discard operation, else all the screen would be a little more **bright**, which is not what I want.
+
 ![Zoomed particle, to see the little difference of alpha.](https://puu.sh/DBFEm/8ee9c20d97.png)
