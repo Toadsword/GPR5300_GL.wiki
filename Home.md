@@ -6,4 +6,11 @@ Many examples were based implemented by Elias Farhan (from https://github.com/El
 
 I created the main scene (666_main_scene) where I put many effects or models together. I will describe the process of making this scene.
 
+Some shortcuts :
+* F1: Enable/disable Wireframe mode
+* F2: Enable/disable frustrum camera
+* F3: Enable/disable ImGui
+* ALT: Take control of the camera
+* WASD: Move the camera 
+
 
